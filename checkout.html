@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - Nirvana Restaurant{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <h2 class="mb-4">Checkout</h2>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Delivery Address -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-geo-alt-fill"></i> Select Delivery Address
+                        </h5>
+                        {% if addresses %}
+                        <form method="POST" action="{{ url_for('place_order') }}" id="checkoutForm">
+                            {% for address in addresses %}
+                            <div class="form-check mb-3 p-3 border rounded">
+                                <input class="form-check-input" type="radio" name="address_id" 
+                                       id="address{{ address[0] }}" value="{{ address[0] }}" 
+                                       {% if loop.first %}checked{% endif %}>
+                                <label class="form-check-label w-100" for="address{{ address[0] }}">
+                                    <div class="ms-2">
+                                        <h6 class="mb-1">Address {{ loop.index }}</h6>
+                                        <p class="mb-1">{{ address[2] }}</p>
+                                        <p class="mb-0 text-muted">{{ address[3] }}, {{ address[4] }} - {{ address[5] }}</p>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i> 
+                                No saved addresses found. 
+                                <a href="{{ url_for('address') }}" class="alert-link">Add an address</a> to continue.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Order Items -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-bag-check"></i> Order Items
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Qty</th>
+                                        <th>Price</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart_items %}
+                                    <tr>
+                                        <td>{{ item[2] }}</td>
+                                        <td>{{ item[4] }}</td>
+                                        <td>₹{{ "%.2f"|format(item[3]) }}</td>
+                                        <td>₹{{ "%.2f"|format(item[5]) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Payment Summary</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Item Total</span>
+                            <span>₹{{ '%.2f'|format(subtotal) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Delivery Fee</span>
+                            <span>₹{{ '%.2f'|format(delivery_fee) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax (5%)</span>
+                            <span>₹{{ '%.2f'|format(tax) }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Total Amount</strong>
+                            <strong class="text-success fs-4">₹{{ '%.2f'|format(grand_total) }}</strong>
+                        </div>
+                        
+                        {% if addresses %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" form="checkoutForm" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Place Order
+                            </button>
+                            <a href="{{ url_for('cart') }}" class="btn btn-outline-secondary">
+                                Back to Cart
+                            </a>
+                        </div>
+                        </form>
+                        {% else %}
+                        <div class="d-grid">
+                            <a href="{{ url_for('address') }}" class="btn btn-primary btn-lg">
+                                Add Delivery Address
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6 class="card-title mb-3">Payment Method</h6>
+                        <div class="alert alert-info alert-static mb-0">
+                            <i class="bi bi-cash"></i> Cash on Delivery
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

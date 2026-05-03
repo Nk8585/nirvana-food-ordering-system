@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Placed - Nirvana Restaurant{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card text-center">
+                    <div class="card-body py-5">
+                        <div class="mb-4">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                        </div>
+                        <h2 class="mb-3">Order Placed Successfully!</h2>
+                        <p class="lead text-muted mb-4">
+                            Thank you for your order. We're preparing your delicious meal!
+                        </p>
+                        
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <div class="row text-start">
+                                    <div class="col-md-6">
+                                        <h6>Order Details:</h6>
+                                        <p class="mb-1"><strong>Order ID:</strong> #{{ order[0] }}</p>
+                                        <p class="mb-1"><strong>Order Date:</strong> {{ order[1].strftime('%B %d, %Y %I:%M %p') }}</p>
+                                        <p class="mb-0"><strong>Status:</strong> 
+                                            <span class="badge bg-warning">{{ order[3] }}</span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>Delivery Address:</h6>
+                                        <p class="mb-1">{{ order[4] }}</p>
+                                        <p class="mb-0">{{ order[5] }}, {{ order[6] }} - {{ order[7] }}</p>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="text-center">
+                                    <h4 class="text-success mb-0">Total: ₹{{ "%.2f"|format(order[2]) }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> 
+                            Your order will be delivered in approximately 30-45 minutes
+                        </div>
+                        
+                        <div class="d-flex gap-3 justify-content-center mt-4">
+                            <a href="{{ url_for('my_orders') }}" class="btn btn-primary">
+                                <i class="bi bi-list-check"></i> View My Orders
+                            </a>
+                            <a href="{{ url_for('menu') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-arrow-left"></i> Continue to Menu
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

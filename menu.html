@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Menu - Nirvana Restaurant{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">Our Menu</h2>
+        
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('menu') }}" id="filterForm">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="">All Categories</option>
+                                <option value="Breakfast" {% if request.args.get('category') == 'Breakfast' %}selected{% endif %}>Breakfast</option>
+                                <option value="Starter" {% if request.args.get('category') == 'Starter' %}selected{% endif %}>Starter</option>
+                                <option value="Main Course" {% if request.args.get('category') == 'Main Course' %}selected{% endif %}>Main Course</option>
+                                <option value="Dessert" {% if request.args.get('category') == 'Dessert' %}selected{% endif %}>Dessert</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="min_price" class="form-label">Min Price</label>
+                            <input type="number" class="form-control" id="min_price" name="min_price" 
+                                   placeholder="₹0" value="{{ request.args.get('min_price', '') }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="max_price" class="form-label">Max Price</label>
+                            <input type="number" class="form-control" id="max_price" name="max_price" 
+                                   placeholder="₹500" value="{{ request.args.get('max_price', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="sort_by" class="form-label">Sort By</label>
+                            <select class="form-select" id="sort_by" name="sort_by">
+                                <option value="name" {% if request.args.get('sort_by') == 'name' %}selected{% endif %}>Name (A-Z)</option>
+                                <option value="price_low" {% if request.args.get('sort_by') == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_high" {% if request.args.get('sort_by') == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="popularity" {% if request.args.get('sort_by') == 'popularity' %}selected{% endif %}>Popularity</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end gap-2">
+                            <button type="submit" class="btn btn-primary w-50">Filter</button>
+                            <a href="{{ url_for('menu') }}" class="btn btn-secondary w-50">Reset</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Menu Items -->
+        <div class="row g-4">
+            {% if menu_items %}
+                {% for item in menu_items %}
+                <div class="col-md-4 col-lg-3">
+                    <div class="card h-100 menu-item-card">
+                        <img src="{{ item[5] if item[5] else 'https://via.placeholder.com/400' }}"
+                             class="card-img-top" alt="{{ item[1] }}"
+                             style="height: 200px; object-fit: cover;"
+                             onerror="this.onerror=null;this.src='https://via.placeholder.com/400';">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ item[1] }}</h5>
+                            <p class="card-text text-muted small">{{ item[2] }}</p>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-info">{{ item[3] }}</span>
+                                    <span class="text-muted small">
+                                        <i class="bi bi-star-fill text-warning"></i> {{ item[7] }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h4 class="text-success mb-0">₹{{ "%.2f"|format(item[4]) }}</h4>
+                                    {% if item[6] %}
+                                        <a href="{{ url_for('add_to_cart', item_id=item[0]) }}" 
+                                           class="btn btn-primary btn-sm">
+                                            <i class="bi bi-cart-plus"></i> Add
+                                        </a>
+                                    {% else %}
+                                        <button class="btn btn-secondary btn-sm" disabled>Unavailable</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-info-circle"></i> No items found matching your filters.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-submit form on filter change
+    document.querySelectorAll('#category, #sort_by').forEach(element => {
+        element.addEventListener('change', function() {
+            document.getElementById('filterForm').submit();
+        });
+    });
+</script>
+{% endblock %}
